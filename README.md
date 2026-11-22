@@ -1,3 +1,94 @@
+<!-- SELFMADE ROADMAP START -->
+# Selfmade
+
+**Personal mission-to-day productivity workspace** — a customized, self-hosted fork of [Super Productivity](https://github.com/super-productivity/super-productivity).
+
+- **Intended URL:** https://selfmade.datathecodie.com (planned; not yet deployed)
+- **Source:** https://github.com/dattaprasad-r-ekavade/selfmade
+- **Audience:** one person only; no team accounts or collaboration system required
+- **Platforms:** self-hosted web app first; Android compatibility desirable
+- **Current state:** upstream fork created and renamed; Selfmade-specific features and deployment are **not yet implemented**
+
+## Product goal
+
+Connect long-term missions and goals to actionable projects, milestones, individual tasks, and a time-blocked daily calendar. Make it obvious what to do **right now**, **today**, and **tomorrow**. Preserve what actually happened—including completed, skipped, deferred, and waiting actions—and produce an end-of-day review. Track actions owed by other people **without** requiring them to log in.
+
+## Requirements gap / acceptance checklist
+
+The **baseline** column is a planning assessment of upstream functionality, not a claim that customized Selfmade functionality has been tested.
+
+| Requirement | Upstream starting point | Pending for Selfmade / acceptance criteria |
+| --- | --- | --- |
+| Long-term missions and goals | Projects, tags; no dedicated mission hierarchy confirmed | [ ] Create Mission → Goal → Project → Milestone → Task hierarchy with target dates and progress roll-ups |
+| Break down large projects | Tasks and subtasks available | [ ] Add milestone views, next-action identification, and links from tasks back to goals |
+| Daily calendar | Daily planning/scheduling exists | [ ] Validate time blocks; make tasks reschedulable on day/week calendar and preserve planned vs actual times |
+| Now / Today / Tomorrow | Today's work and focus tracking exist | [ ] Add one dashboard with current action, upcoming blocks, tomorrow, overdue tasks and blocked items |
+| End-of-day review | Finish-day/worklog workflow exists | [ ] Review planned vs completed/skipped/deferred, actual time, blockers, wins, notes, and tomorrow's priorities; save historical snapshots |
+| Complete or skip task | Completion available | [ ] Add explicit **Skipped** outcome with reason/date, distinct from deferred/cancelled; show in review and analytics |
+| Follow-up on actions by self/others | Tasks, notes and labels can approximate this | [ ] Add action owner (Me / external person), Waiting status, follow-up date, response log and Waiting-on list; no external accounts |
+| Personal-only access | Local/offline-first upstream app | [ ] Secure web access for one user, session management, backup/export and restore test |
+| Web self-hosting | Web build and optional sync infrastructure available | [ ] Build Selfmade image; deploy on HTTPS custom domain; configure persistence, logging and backups |
+| Android | Upstream Android app exists | [ ] Test mobile web/PWA; decide if branded Android APK is needed; verify data sync and custom features |
+| Selfmade branding | Upstream branding retained | [ ] Update name, icons, title, manifest and app metadata while preserving upstream licensing/attribution |
+
+## Planned workflow and data rules
+
+- **Hierarchy:** Mission → Goal → Project → Milestone → Task. A task may contain subtasks.
+- **Execution state:** Planned, In Progress, Completed, Skipped, Deferred, Waiting, Cancelled. Keep *Skipped* and *Deferred* separate from *Completed*.
+- **Accountability:** record who must take the **next action** (Me or a named external person) independently from the task's state.
+- **History:** never lose the planned schedule, changes, status transitions, skip reasons, or actual time when rescheduling.
+- **Reviews:** a dated daily snapshot of planned work, outcomes, pending follow-ups, and priorities for tomorrow.
+- **Privacy:** only the owner signs into Selfmade; external people are text contacts/references, not app users.
+
+## Implementation roadmap
+
+### Phase 0 — Baseline and architecture (first)
+- [ ] Run the unmodified fork locally; record build commands and baseline screenshots
+- [ ] Inspect task/project models, persistence, sync behavior, plugins and migration strategy
+- [ ] Validate existing planner, worklogs, Android and PWA behavior before changing them
+- [ ] Decide how to preserve compatibility with upstream updates and existing user data
+- [ ] Add build/lint/test checks for the fork
+
+### Phase 1 — Selfmade identity + long-term planning
+- [ ] App title, branding, PWA metadata and icons
+- [ ] Missions/goals/milestones models, UI and progress calculation
+- [ ] Link existing projects and tasks to goals; add migration tests
+
+### Phase 2 — Daily command center and calendar
+- [ ] Now / Today / Tomorrow / Overdue / Waiting dashboard
+- [ ] Daily time-block calendar with planned vs actual execution
+- [ ] Focus-mode entry from the current time block
+
+### Phase 3 — Outcomes and external action tracking
+- [ ] Completed / Skipped / Deferred / Waiting outcomes and transition history
+- [ ] Skip reasons, follow-up dates and named external action owners
+- [ ] Waiting-on view and reminders for follow-up
+
+### Phase 4 — End-of-day review and reporting
+- [ ] Guided daily shutdown and immutable dated review records
+- [ ] Planned vs completed/skipped/deferred summary, time spent and blocker notes
+- [ ] Tomorrow rollover decisions, weekly goal progress, and export
+
+### Phase 5 — Secure self-hosting and Android
+- [ ] Production build, Docker setup and HTTPS on `selfmade.datathecodie.com`
+- [ ] Single-user authentication/access controls and backups with restore test
+- [ ] Test across desktop and Android; determine PWA versus customized Android build
+- [ ] Validate sync/conflict behavior across devices and document upgrades
+
+## Definition of done for v1
+
+From a single private web dashboard, the owner can (1) capture a mission, (2) break it down into milestones and tasks, (3) time-block tasks on a daily calendar, (4) see the current action and today/tomorrow priorities, (5) record completed, skipped, deferred and waiting outcomes with who owes the next action, (6) finish and revisit a dated EOD review, and (7) use the hosted app securely with a tested backup/restore procedure. Android access must be tested, with native-app packaging tracked separately if required.
+
+> **Note:** These checkboxes describe work still pending, not implemented features. Deployment at the intended URL has not occurred. This project remains based on Super Productivity; retain its license and upstream notices.
+
+---
+
+## Original Super Productivity documentation
+
+The documentation below is preserved from the upstream project and may reference upstream downloads, websites, and services rather than Selfmade.
+
+<!-- SELFMADE ROADMAP END -->
+
 <a href="https://super-productivity.com/"><img alt="Banner" src="docs/screens/banner.png"/></a>
 
 <p align="center">
