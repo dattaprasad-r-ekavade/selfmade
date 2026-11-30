@@ -421,7 +421,15 @@ export class MagicNavConfigService {
   }
 
   private _buildMainRoutesItems(): NavItem[] {
-    const items: NavItem[] = [];
+    const items: NavItem[] = [
+      {
+        type: 'route',
+        id: 'selfmade',
+        label: 'Selfmade',
+        icon: 'flag',
+        route: '/selfmade',
+      },
+    ];
 
     if (this.isPlannerEnabled()) {
       items.push({

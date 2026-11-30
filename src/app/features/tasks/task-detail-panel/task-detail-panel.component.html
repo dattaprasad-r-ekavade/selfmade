@@ -25,6 +25,14 @@
     }
   </header>
 
+  @if (!isDialogMode()) {
+    <a
+      mat-button
+      [href]="selfmadeLink()"
+      (click)="taskService.setSelectedId(null)"
+    >Plan in Selfmade</a>
+  }
+
   @if (isShowSubTasksPanel()) {
     <task-detail-item
       (collapseParent)="collapseParent()"

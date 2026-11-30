@@ -14,6 +14,11 @@ Each page serves one Diátaxis quadrant:
 - [Reference](reference/) — information-oriented facts
 - [Explanation](explanation/) — understanding-oriented background
 
+Selfmade guides
+
+- [Plan a day in Selfmade](how-to/plan-a-day-in-selfmade.md)
+- [Back up and restore Selfmade](how-to/back-up-and-restore-selfmade.md)
+
 The migration from [`docs/wiki`](../wiki/) is in progress.
 New and converted pages belong here.
 See the [documentation guide](../documentation-guide.md) for the workflow and checks, and the [diataxis skill](../../.agents/skills/diataxis/SKILL.md) for the writing method.

@@ -7,7 +7,12 @@
 - **Source:** https://github.com/dattaprasad-r-ekavade/selfmade
 - **Audience:** one person only; no team accounts or collaboration system required
 - **Platforms:** self-hosted web app first; Android compatibility desirable
-- **Current state:** upstream fork created and renamed; Selfmade-specific features and deployment are **not yet implemented**
+- **Current state:** a local Selfmade workspace is under development. The production domain has yet to be deployed.
+
+Open **Selfmade** in the sidebar. See [Plan a day in Selfmade](docs/public/how-to/plan-a-day-in-selfmade.md)
+and [Back up and restore Selfmade](docs/public/how-to/back-up-and-restore-selfmade.md).
+For a loopback-only container build, use `docker compose -f compose.selfmade.yaml up --build -d`.
+The default port is `8088`. Put the container behind an authenticated HTTPS reverse proxy before exposing it.
 
 ## Product goal
 
@@ -79,7 +84,8 @@ The **baseline** column is a planning assessment of upstream functionality, not 
 
 From a single private web dashboard, the owner can (1) capture a mission, (2) break it down into milestones and tasks, (3) time-block tasks on a daily calendar, (4) see the current action and today/tomorrow priorities, (5) record completed, skipped, deferred and waiting outcomes with who owes the next action, (6) finish and revisit a dated EOD review, and (7) use the hosted app securely with a tested backup/restore procedure. Android access must be tested, with native-app packaging tracked separately if required.
 
-> **Note:** These checkboxes describe work still pending, not implemented features. Deployment at the intended URL has not occurred. This project remains based on Super Productivity; retain its license and upstream notices.
+The checkboxes track acceptance for v1, including verification of the local workflow.
+This project is based on Super Productivity. Keep its license and upstream notices.
 
 ---
 

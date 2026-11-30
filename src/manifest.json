@@ -1,6 +1,7 @@
 {
-  "name": "Super Productivity",
-  "short_name": "sup",
+  "name": "Selfmade",
+  "short_name": "Selfmade",
+  "description": "A private workspace for missions, tasks, and daily planning.",
   "theme_color": "#6495ED",
   "background_color": "#fff",
   "start_url": "./index.html",

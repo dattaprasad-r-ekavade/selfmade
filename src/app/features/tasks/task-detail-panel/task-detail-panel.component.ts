@@ -164,6 +164,9 @@ export class TaskDetailPanelComponent implements OnInit, AfterViewInit, OnDestro
 
   // Inputs
   task = input.required<TaskWithSubTasks>();
+  readonly selfmadeLink = computed(
+    () => `#/selfmade?task=${encodeURIComponent(this.task().id)}`,
+  );
   isOver = input<boolean>(false);
   isDialogMode = input<boolean>(false);
 

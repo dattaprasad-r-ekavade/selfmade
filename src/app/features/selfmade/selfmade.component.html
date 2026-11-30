@@ -1,0 +1,622 @@
+<div class="workspace-scroll" cdkScrollable>
+  <section class="workspace" aria-labelledby="selfmade-title">
+    <header class="toolbar">
+      <h1 id="selfmade-title">Selfmade</h1>
+      <nav class="actions" aria-label="Selfmade workspace">
+        @for (item of tabs; track item.id) {
+          <button
+            mat-button
+            type="button"
+            [attr.aria-pressed]="tab() === item.id"
+            (click)="selectTab(item.id)"
+          >{{ item.title }}</button>
+        }
+      </nav>
+    </header>
+
+    @if (error()) {
+      <p class="callout callout--danger" role="alert">{{ error() }}</p>
+    }
+    @if (message()) {
+      <p class="callout callout--success" role="status">{{ message() }}</p>
+    }
+
+    @if (!ready() && tab() !== 'backup') {
+      @if (!error()) {
+        <p role="status">Loading workspace…</p>
+      }
+    } @else {
+      @if (tab() === 'day' || tab() === 'reviews') {
+        <div class="toolbar">
+          <label>
+            Date
+            <input type="date" [ngModel]="day()" (ngModelChange)="setDay($event)" />
+          </label>
+          <div class="actions">
+            <button mat-button type="button" (click)="changeDay(tab() === 'day' ? -dayCount() : -1)">Previous</button>
+            <button mat-button type="button" (click)="setDay(today())">Today</button>
+            <button mat-button type="button" (click)="changeDay(tab() === 'day' ? dayCount() : 1)">Next</button>
+            @if (tab() === 'day') {
+              <button mat-button type="button" [attr.aria-pressed]="dayCount() === 1" (click)="dayCount.set(1)">Day</button>
+              <button mat-button type="button" [attr.aria-pressed]="dayCount() === 7" (click)="dayCount.set(7)">Week</button>
+            }
+          </div>
+        </div>
+      }
+
+      @switch (tab()) {
+        @case ('day') {
+          <div class="overview">
+            <section class="panel">
+              <h2>Now</h2>
+              @if (currentTask(); as task) {
+                <p>Tracking <strong>{{ task.title }}</strong></p>
+              }
+              @if (nowBlock(); as block) {
+                <p>{{ block.slot.start }} · {{ taskById().get(block.taskId)?.title || block.title }}</p>
+                @if (activeTaskById().get(block.taskId); as task) {
+                  @if (trackingEnabled() && !task.isDone) {
+                    <button mat-button type="button" (click)="toggleTracking(task.id)">
+                      {{ currentTask()?.id === task.id ? 'Pause tracking' : 'Track time' }}
+                    </button>
+                  }
+                  @if (focusEnabled() && !task.isDone) {
+                    <button mat-stroked-button type="button" (click)="startFocus(block)">Open focus mode</button>
+                  }
+                }
+              } @else if (!currentTask()) {
+                <p>No active time block.</p>
+              }
+              @if (nextBlock(); as next) {
+                <p>Next <strong>{{ taskById().get(next.taskId)?.title || next.title }}</strong> · {{ next.slot.day }} {{ next.slot.start }}</p>
+              }
+            </section>
+            <section class="panel">
+              <h2>Tomorrow</h2>
+              <button mat-button type="button" (click)="setDay(tomorrow())">{{ tomorrowBlocks() }} open blocks</button>
+            </section>
+            <section class="panel">
+              <h2>Waiting</h2>
+              <button mat-button type="button" (click)="selectTab('waiting')">{{ waiting().length }} follow-ups</button>
+              @if (dueFollowUps()) {
+                <p>{{ dueFollowUps() }} due</p>
+              }
+            </section>
+          </div>
+
+          <section class="panel" aria-labelledby="block-form-title">
+            <h2 id="block-form-title">
+              @if (blockEditor(); as editor) {
+                {{ editor.defer ? 'Defer block' : 'Reschedule block' }}
+              } @else {
+                Plan a time block
+              }
+            </h2>
+            @if (requestedTask(); as task) {
+              @if (requestedGoal(); as goal) {
+                <p>
+                  {{ task.title }} advances <strong>{{ goal.title }}</strong>.
+                  <button mat-button type="button" (click)="selectTab('missions')">View missions</button>
+                </p>
+              }
+            }
+            <form class="form-row" (ngSubmit)="saveBlock()">
+              @if (!blockEditor()) {
+                <label class="grow">
+                  Task
+                  <select name="blockTask" [(ngModel)]="blockDraft.taskId" required>
+                    <option value="">Choose an open task</option>
+                    @for (task of openTasks(); track task.id) {
+                      <option [value]="task.id">{{ task.title }}</option>
+                    }
+                  </select>
+                </label>
+              } @else {
+                <label>
+                  New date
+                  <input name="blockDate" type="date" [ngModel]="day()" (ngModelChange)="setDay($event)" required />
+                </label>
+              }
+              <label>
+                Start
+                <input #blockStart name="start" type="time" [(ngModel)]="blockDraft.start" required />
+              </label>
+              <label>
+                Minutes
+                <input name="minutes" type="number" min="1" max="1440" step="1" [(ngModel)]="blockDraft.minutes" required />
+              </label>
+              <button mat-flat-button type="submit" [disabled]="busy()">
+                {{ blockEditor() ? 'Save new time' : 'Add block' }}
+              </button>
+              @if (blockEditor()) {
+                <button mat-button type="button" (click)="resetBlockEditor()">Cancel edit</button>
+              }
+            </form>
+            <details class="quick-capture">
+              <summary>Create a task</summary>
+              <form class="form-row" (ngSubmit)="createTask()">
+                <label class="grow">Task title <input name="newTaskTitle" [(ngModel)]="newTaskDraft.title" required maxlength="250" /></label>
+                <label>
+                  Project
+                  <select name="newTaskProject" [(ngModel)]="newTaskDraft.projectId">
+                    <option [value]="inboxId">Inbox</option>
+                    @for (project of openProjects(); track project.id) {
+                      <option [value]="project.id">{{ project.title }}</option>
+                    }
+                  </select>
+                </label>
+                <button mat-stroked-button type="submit" [disabled]="busy()">Create task</button>
+              </form>
+            </details>
+          </section>
+
+          @if (closingBlock(); as block) {
+            <section class="panel" aria-labelledby="outcome-form-title">
+              <h2 id="outcome-form-title">Outcome for {{ taskById().get(block.taskId)?.title || block.title }}</h2>
+              <form class="form-row" (ngSubmit)="saveOutcome()">
+                <label>
+                  Outcome
+                  <select name="outcome" [(ngModel)]="resultDraft.outcome">
+                    @for (outcome of blockResults; track outcome) {
+                      <option [value]="outcome">{{ outcomeLabels[outcome] }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="grow">
+                  {{ resultDraft.outcome === 'skipped' ? 'Reason' : 'Note' }}
+                  <input #outcomeNote name="outcomeNote" [(ngModel)]="resultDraft.note" [required]="resultDraft.outcome === 'skipped'" maxlength="1000" />
+                </label>
+                <label>
+                  Actual minutes
+                  <input name="actualMinutes" type="number" min="0" max="1440" step="1" [(ngModel)]="resultDraft.actualMinutes" />
+                </label>
+                @if (resultDraft.outcome === 'waiting') {
+                  <label>
+                    Next-action owner
+                    <input name="outcomeOwner" [(ngModel)]="resultDraft.owner" maxlength="120" required />
+                  </label>
+                  <label>
+                    Follow-up date
+                    <input name="outcomeFollowUpDay" type="date" [(ngModel)]="resultDraft.day" required />
+                  </label>
+                }
+                <button mat-flat-button type="submit" [disabled]="busy()">Save outcome</button>
+                <button mat-button type="button" (click)="closingBlock.set(null)">Cancel edit</button>
+              </form>
+            </section>
+          }
+
+          @if (overdueBlocks().length) {
+            <section class="panel">
+              <h2>Overdue blocks</h2>
+              <ul class="rows">
+                @for (block of overdueBlocks(); track block.id) {
+                  <li class="toolbar">
+                    <span>{{ block.slot.day }} · {{ block.slot.start }} · {{ taskById().get(block.taskId)?.title || block.title }}</span>
+                    <div class="actions">
+                      <button mat-button type="button" (click)="editBlock(block, true)">Defer</button>
+                      <button mat-button type="button" (click)="editOutcome(block)">Record outcome</button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (overdueTasks().length) {
+            <section class="panel">
+              <h2>Overdue task deadlines</h2>
+              <ul class="rows">
+                @for (task of overdueTasks(); track task.id) {
+                  <li>
+                    <a [routerLink]="['/project', task.projectId, 'tasks']">{{ task.title }}</a>
+                    · {{ (task.deadlineWithTime || task.deadlineDay) | date: 'mediumDate' }}
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          <div class="calendar" [class.week]="dayCount() === 7" cdkDropListGroup>
+            @for (entry of planDays(); track entry.day) {
+              <section class="panel">
+                <h2>{{ entry.day | date: 'EEE, MMM d' }}</h2>
+                @if (entry.blocks.length) {
+                  <p>{{ entry.plannedMinutes }} minutes planned</p>
+                }
+                <ul
+                  class="rows calendar-day"
+                  cdkDropList
+                  [cdkDropListData]="entry.day"
+                  [cdkDropListSortingDisabled]="true"
+                  (cdkDropListDropped)="dropBlock($event)"
+                >
+                    @for (block of entry.blocks; track block.id) {
+                      <li
+                        class="block"
+                        cdkDrag
+                        [cdkDragData]="block"
+                        [cdkDragDisabled]="dayCount() !== 7 || !!block.outcome || busy()"
+                      >
+                        @if (dayCount() === 7 && !block.outcome) {
+                          <span class="drag-handle" cdkDragHandle aria-hidden="true">⠿</span>
+                        }
+                        <p class="block-time">{{ block.slot.start }} · {{ block.slot.minutes }} min</p>
+                        <h3>{{ taskById().get(block.taskId)?.title || block.title }}</h3>
+                        @if (block.outcome) {
+                          <p>{{ outcomeLabels[block.outcome] }}</p>
+                          @if (block.actualMinutes !== undefined) {
+                            <p>{{ block.actualMinutes }} actual minutes</p>
+                          }
+                        } @else {
+                          <div class="actions">
+                            @if (activeTaskById().get(block.taskId); as task) {
+                              @if (focusEnabled() && !task.isDone) {
+                                <button mat-button type="button" (click)="startFocus(block)">Focus</button>
+                              }
+                            }
+                            <button mat-button type="button" (click)="editBlock(block, false)">Reschedule</button>
+                            <button mat-button type="button" (click)="editBlock(block, true)">Defer</button>
+                            <button mat-button type="button" (click)="editOutcome(block)">Record outcome</button>
+                          </div>
+                        }
+                        @if (activeTaskById().get(block.taskId); as task) {
+                          @if (block.outcome === 'completed' && !task.isDone) {
+                            <button mat-button type="button" (click)="finishTask(task.id)">Mark task done</button>
+                          } @else if (block.outcome === 'cancelled' && !task.isDone) {
+                            <button mat-button type="button" (click)="finishTask(task.id, true)">Mark task Won’t Do</button>
+                          }
+                        }
+                        @if (block.events.length > 1) {
+                          <details>
+                            <summary>Block history</summary>
+                            <ol>
+                              @for (event of block.events; track $index) {
+                                <li>
+                                  {{ event.kind }} · {{ event.slot.day }} {{ event.slot.start }} · {{ event.slot.minutes }} min
+                                  @if (event.note) { · {{ event.note }} }
+                                </li>
+                              }
+                            </ol>
+                          </details>
+                        }
+                      </li>
+                    } @empty {
+                      <li>No time blocks.</li>
+                    }
+                  </ul>
+              </section>
+            }
+          </div>
+        }
+
+        @case ('missions') {
+          @if (hierarchyEdit()) {
+            <section class="panel">
+              <h2>Edit title and target</h2>
+              <form class="form-row" (ngSubmit)="saveHierarchyEdit()">
+                  <label class="grow">Title <input #hierarchyTitle name="editHierarchyTitle" [(ngModel)]="hierarchyDraft.title" required maxlength="200" /></label>
+                <label>Target date <input name="editHierarchyDate" type="date" [(ngModel)]="hierarchyDraft.targetDay" /></label>
+                <button mat-flat-button type="submit" [disabled]="busy()">Save changes</button>
+                <button mat-button type="button" (click)="hierarchyEdit.set(null)">Cancel edit</button>
+              </form>
+            </section>
+          }
+          <section class="panel">
+            <h2>Missions and goals</h2>
+            <form class="form-row" (ngSubmit)="addMission()">
+              <label class="grow">Mission <input name="mission" [(ngModel)]="missionDraft.title" required maxlength="200" /></label>
+              <label>Target date <input name="missionDate" type="date" [(ngModel)]="missionDraft.targetDay" /></label>
+              <button mat-flat-button type="submit" [disabled]="busy()">Add mission</button>
+            </form>
+            @if (data().missions.length) {
+              <form class="form-row" (ngSubmit)="addGoal()">
+                <label>
+                  Mission
+                  <select name="goalMission" [(ngModel)]="goalDraft.missionId" required>
+                    <option value="">Choose a mission</option>
+                    @for (mission of data().missions; track mission.id) {
+                      <option [value]="mission.id">{{ mission.title }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="grow">Goal <input name="goal" [(ngModel)]="goalDraft.title" required maxlength="200" /></label>
+                <label>Target date <input name="goalDate" type="date" [(ngModel)]="goalDraft.targetDay" /></label>
+                <button mat-flat-button type="submit" [disabled]="busy()">Add goal</button>
+              </form>
+            }
+          </section>
+
+          @if (data().goals.length) {
+            <section class="panel">
+              <h2>Projects and milestones</h2>
+              <details class="quick-capture">
+                <summary>Create a project</summary>
+                <form class="form-row" (ngSubmit)="createProject()">
+                  <label class="grow">Project title <input name="newProjectTitle" [(ngModel)]="projectTitle" required maxlength="200" /></label>
+                  <button mat-stroked-button type="submit" [disabled]="busy()">Create project</button>
+                </form>
+              </details>
+              <form class="form-row" (ngSubmit)="linkProject()">
+                <label>
+                  Goal
+                  <select name="projectGoal" [(ngModel)]="projectDraft.goalId" required>
+                    <option value="">Choose a goal</option>
+                    @for (goal of data().goals; track goal.id) {
+                      <option [value]="goal.id">{{ goal.title }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="grow">
+                  Project
+                  <select name="linkedProject" [(ngModel)]="projectDraft.projectId" required>
+                    <option value="">Choose an existing project</option>
+                    @for (project of openProjects(); track project.id) {
+                      <option [value]="project.id">{{ project.title }}</option>
+                    }
+                  </select>
+                </label>
+                <button mat-flat-button type="submit" [disabled]="busy()">Link project</button>
+              </form>
+              @if (data().projectLinks.length) {
+                <form class="form-row" (ngSubmit)="addMilestone()">
+                  <label>
+                    Project
+                    <select name="milestoneProject" [(ngModel)]="milestoneDraft.projectId" required>
+                      <option value="">Choose a linked project</option>
+                      @for (project of openProjects(); track project.id) {
+                        @if (linkedProjectIds().has(project.id)) {
+                          <option [value]="project.id">{{ project.title }}</option>
+                        }
+                      }
+                    </select>
+                  </label>
+                  <label class="grow">Milestone <input name="milestone" [(ngModel)]="milestoneDraft.title" required maxlength="200" /></label>
+                  <label>Target date <input name="milestoneDate" type="date" [(ngModel)]="milestoneDraft.targetDay" /></label>
+                  <button mat-flat-button type="submit" [disabled]="busy()">Add milestone</button>
+                </form>
+              }
+              @if (data().milestones.length) {
+                <form class="form-row" (ngSubmit)="linkTask()">
+                  <label>
+                    Milestone
+                    <select name="taskMilestone" [ngModel]="selectedMilestone()" (ngModelChange)="chooseMilestone($event)" required>
+                      <option value="">Choose a milestone</option>
+                      @for (milestone of data().milestones; track milestone.id) {
+                        <option [value]="milestone.id">{{ milestone.title }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label class="grow">
+                    Task
+                    <select name="linkedTask" [(ngModel)]="taskDraft.taskId" required>
+                      <option value="">Choose a task in this project</option>
+                      @for (task of milestoneTasks(); track task.id) {
+                        <option [value]="task.id">{{ task.title }}</option>
+                      }
+                    </select>
+                  </label>
+                  <button mat-flat-button type="submit" [disabled]="busy()">Link task</button>
+                </form>
+              }
+            </section>
+          }
+
+          @for (entry of hierarchy(); track entry.mission.id) {
+            <section class="panel">
+              <div class="toolbar">
+                <h2>{{ entry.mission.title }}</h2>
+                <button mat-button type="button" (click)="editHierarchy('missions', entry.mission)">Edit mission</button>
+              </div>
+              @if (entry.mission.targetDay) { <p>Target {{ entry.mission.targetDay }}</p> }
+              <p>{{ entry.done }} of {{ entry.total }} linked tasks completed</p>
+              @for (entryGoal of entry.goals; track entryGoal.goal.id) {
+                <div class="branch">
+                  <div class="toolbar">
+                    <h3>{{ entryGoal.goal.title }}</h3>
+                    <button mat-button type="button" (click)="editHierarchy('goals', entryGoal.goal)">Edit goal</button>
+                  </div>
+                  @if (entryGoal.goal.targetDay) { <p>Target {{ entryGoal.goal.targetDay }}</p> }
+                  <p>{{ entryGoal.done }} of {{ entryGoal.total }} linked tasks completed</p>
+                  @for (entryProject of entryGoal.projects; track entryProject.project.id) {
+                    <div class="branch">
+                      <a [routerLink]="['/project', entryProject.project.id, 'tasks']">{{ entryProject.project.title }}</a>
+                      @for (entryMilestone of entryProject.milestones; track entryMilestone.milestone.id) {
+                        <div class="branch">
+                          <div class="toolbar">
+                            <h4>{{ entryMilestone.milestone.title }}</h4>
+                            <button mat-button type="button" (click)="editHierarchy('milestones', entryMilestone.milestone)">Edit milestone</button>
+                          </div>
+                          @if (entryMilestone.milestone.targetDay) { <p>Target {{ entryMilestone.milestone.targetDay }}</p> }
+                          <p>{{ entryMilestone.done }} of {{ entryMilestone.tasks.length }} linked tasks completed</p>
+                          @if (entryMilestone.next; as next) {
+                            <p>Next action <strong>{{ next.title }}</strong></p>
+                            <button mat-button type="button" (click)="planTask(next.id)">Plan next action</button>
+                          }
+                          @if (entryMilestone.tasks.length) {
+                            <ul>
+                              @for (task of entryMilestone.tasks; track task.id) {
+                                <li>{{ task.title }}</li>
+                              }
+                            </ul>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          }
+        }
+
+        @case ('waiting') {
+          <section class="panel">
+            <h2>Set a follow-up</h2>
+            <form class="form-row" (ngSubmit)="saveFollowUp()">
+              <label class="grow">
+                Task
+                <select name="followUpTask" [(ngModel)]="followUpDraft.taskId" required>
+                  <option value="">Choose a task</option>
+                  @for (task of tasks(); track task.id) {
+                    <option [value]="task.id">{{ task.title }}</option>
+                  }
+                </select>
+              </label>
+              <label class="grow">Next-action owner <input #followUpOwner name="followUpOwner" placeholder="Me or a name" [(ngModel)]="followUpDraft.owner" required maxlength="120" /></label>
+              <label>Follow-up date <input name="followUpDate" type="date" [(ngModel)]="followUpDraft.day" required /></label>
+              <button mat-flat-button type="submit" [disabled]="busy()">Save follow-up</button>
+            </form>
+          </section>
+          <section class="panel">
+            <h2>Waiting on</h2>
+            <ul class="rows">
+              @for (entry of waiting(); track entry.taskId) {
+                <li class="block">
+                  <h3>{{ taskById().get(entry.taskId)?.title || entry.title }}</h3>
+                  <p>{{ entry.owner }} · {{ entry.day }}
+                    @if (entry.day <= today()) { · Follow-up due }
+                  </p>
+                  @if (entry.responses.length) {
+                    <ul>
+                      @for (response of entry.responses; track $index) {
+                        <li>{{ response.at | date: 'medium' }} · {{ response.text }}</li>
+                      }
+                    </ul>
+                  }
+                  <div class="actions">
+                    <button mat-button type="button" (click)="prepareFollowUp(entry.taskId)">Edit follow-up</button>
+                    <button mat-button type="button" (click)="beginResponse(entry.taskId)">Log response</button>
+                    <button mat-button type="button" [disabled]="busy()" (click)="editFollowUp(entry.taskId, true)">Clear waiting</button>
+                  </div>
+                  @if (responseTaskId() === entry.taskId) {
+                    <form class="form-row" (ngSubmit)="editFollowUp(entry.taskId, false)">
+                      <label class="grow">Response <input #response name="responseText" [(ngModel)]="responseText" required maxlength="1000" /></label>
+                      <button mat-flat-button type="submit" [disabled]="busy()">Save response</button>
+                      <button mat-button type="button" (click)="beginResponse('')">Cancel</button>
+                    </form>
+                  }
+                </li>
+              } @empty {
+                <li>No open follow-ups.</li>
+              }
+            </ul>
+          </section>
+          @if (clearedFollowUps().length) {
+            <section class="panel">
+              <h2>Cleared follow-ups</h2>
+              <ul>
+                @for (entry of clearedFollowUps(); track entry.taskId) {
+                  <li>
+                    <details>
+                      <summary>{{ taskById().get(entry.taskId)?.title || entry.title }} · {{ entry.owner }}</summary>
+                      <ul>
+                        @for (response of entry.responses; track $index) {
+                          <li>{{ response.at | date: 'medium' }} · {{ response.text }}</li>
+                        } @empty {
+                          <li>No responses logged.</li>
+                        }
+                      </ul>
+                    </details>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        }
+
+        @case ('reviews') {
+          <section class="panel">
+            <h2>Daily review · {{ day() }}</h2>
+            <p>{{ reviewTotals().plannedMinutes }} minutes planned · {{ reviewTotals().trackedMinutes }} minutes tracked across tasks</p>
+            @if (reviewTotals().hasActualBlockMinutes) {
+              <p>{{ reviewTotals().actualBlockMinutes }} minutes reported on blocks</p>
+            }
+            <ul class="actions totals">
+              @for (entry of reviewTotals().outcomes; track entry.title) {
+                <li>{{ entry.title }} {{ entry.count }}</li>
+              }
+              <li>Unresolved {{ reviewTotals().open }}</li>
+              @if (reviewTotals().moved) {
+                <li>Rescheduled {{ reviewTotals().moved }}</li>
+              }
+            </ul>
+            <ul class="rows">
+              @for (block of reviewBlocks(); track block.id) {
+                <li>
+                  {{ block.slot.start }} · {{ block.title }} · {{ block.outcome ? outcomeLabels[block.outcome] : (block.movedAway ? 'Rescheduled' : 'Unresolved') }}
+                  @if (block.actualMinutes !== undefined) { · {{ block.actualMinutes }} min actual }
+                  @if (!review() && !block.outcome && !block.movedAway) {
+                    <button mat-button type="button" (click)="rollOver(block)">Move to tomorrow</button>
+                  }
+                </li>
+              }
+            </ul>
+            @if (review(); as snapshot) {
+              <button mat-stroked-button type="button" [disabled]="busy()" (click)="exportReview()">Export review</button>
+              <dl>
+                <dt>Wins</dt><dd>{{ snapshot.wins || '—' }}</dd>
+                <dt>Blockers</dt><dd>{{ snapshot.blockers || '—' }}</dd>
+                <dt>Tomorrow’s priorities</dt><dd>{{ snapshot.priorities || '—' }}</dd>
+              </dl>
+              <h3>Pending follow-ups at review time</h3>
+              <ul>
+                @for (entry of snapshot.pendingFollowUps; track entry.taskId) {
+                  <li>{{ entry.title }} · {{ entry.owner }} · {{ entry.day }}</li>
+                } @empty {
+                  <li>No pending follow-ups.</li>
+                }
+              </ul>
+            } @else {
+              <form class="stack" (ngSubmit)="saveReview()">
+                <label>Wins <textarea name="wins" [(ngModel)]="reviewDraft.wins" rows="2" maxlength="4000"></textarea></label>
+                <label>Blockers <textarea name="blockers" [(ngModel)]="reviewDraft.blockers" rows="2" maxlength="4000"></textarea></label>
+                <label>Tomorrow’s priorities <textarea name="priorities" [(ngModel)]="reviewDraft.priorities" rows="2" maxlength="4000"></textarea></label>
+                <button mat-flat-button type="submit" [disabled]="busy() || day() > today()">Save daily review</button>
+              </form>
+            }
+          </section>
+          @if (reviewDays().length) {
+            <section class="panel">
+              <h2>Saved reviews</h2>
+              <div class="actions">
+                @for (savedDay of reviewDays(); track savedDay) {
+                  <button mat-button type="button" [attr.aria-pressed]="day() === savedDay" (click)="setDay(savedDay)">{{ savedDay }}</button>
+                }
+              </div>
+            </section>
+          }
+          @if (weeklyProgress().length) {
+            <section class="panel">
+              <h2>Goal progress this week</h2>
+              <ul>
+                @for (entry of weeklyProgress(); track entry.goal.id) {
+                  <li>{{ entry.goal.title }} · {{ entry.count }} tasks completed</li>
+                }
+              </ul>
+            </section>
+          }
+        }
+
+        @case ('backup') {
+          <section class="panel">
+            <h2>Workspace backup</h2>
+            <p>Export missions, links, time blocks, follow-ups, and reviews. Back up tasks and projects separately from app Settings.</p>
+            <button mat-flat-button type="button" [disabled]="busy() || !ready()" (click)="exportWorkspace()">Export Selfmade JSON</button>
+          </section>
+          <section class="panel">
+            <h2>Restore workspace data</h2>
+            <p>Restore the corresponding tasks and projects first so their links resolve.</p>
+            <div class="stack">
+              <label>Selfmade JSON file <input type="file" accept=".json,application/json" (change)="chooseBackup($event)" /></label>
+              @if (backupFile()) {
+                <label class="checkbox"><input type="checkbox" [(ngModel)]="confirmRestore" /> Replace the current Selfmade workspace</label>
+                <button mat-flat-button type="button" [disabled]="busy() || !confirmRestore" (click)="restoreWorkspace()">Restore backup</button>
+              }
+            </div>
+          </section>
+        }
+      }
+    }
+  </section>
+</div>

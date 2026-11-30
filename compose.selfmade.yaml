@@ -1,0 +1,10 @@
+services:
+  selfmade:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: selfmade-web:local
+    init: true
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${SELFMADE_PORT:-8088}:80'

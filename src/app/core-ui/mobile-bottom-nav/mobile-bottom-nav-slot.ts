@@ -7,7 +7,13 @@ import { PluginMenuEntryCfg } from '../../plugins/plugin-api.model';
 import { BoardCfg } from '../../features/boards/boards.model';
 import { getViewIcon } from '../../features/boards/boards.util';
 
-export type BottomNavRouteSlotId = 'planner' | 'inbox' | 'boards' | 'schedule' | 'search';
+export type BottomNavRouteSlotId =
+  | 'planner'
+  | 'inbox'
+  | 'boards'
+  | 'schedule'
+  | 'search'
+  | 'selfmade';
 
 export interface BottomNavRouteSlot {
   kind: 'route';
@@ -46,6 +52,13 @@ export interface BottomNavSlotSources {
 }
 
 export const BOTTOM_NAV_SLOT_OPTIONS: readonly BottomNavRouteSlot[] = [
+  {
+    kind: 'route',
+    id: 'selfmade',
+    route: '/selfmade',
+    icon: 'flag',
+    labelKey: 'Selfmade',
+  },
   {
     kind: 'route',
     id: 'planner',

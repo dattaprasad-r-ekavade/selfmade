@@ -40,6 +40,14 @@ export const APP_ROUTES: Routes = [
   },
   // Standalone pages — all import from same barrel so they share one chunk
   {
+    path: 'selfmade',
+    title: 'Selfmade',
+    loadComponent: () =>
+      import('./features/selfmade/selfmade.component').then((m) => m.SelfmadeComponent),
+    data: { page: 'selfmade' },
+    canActivate: [FocusOverlayOpenGuard],
+  },
+  {
     path: 'config',
     loadComponent: () =>
       import('./routes/pages.routes').then((m) => m.ConfigPageComponent),
